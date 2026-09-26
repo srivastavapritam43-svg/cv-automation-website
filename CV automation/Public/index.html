@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Upload</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .upload-box {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .file-info {
+            margin-top: 10px;
+        }
+        .success {
+            color: green;
+        }
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>📄 CV Upload System</h1>
+    <div class="upload-box">
+        <p>Drag and drop your CV file here or click to select</p>
+        <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+        <div class="file-info" id="fileInfo"></div>
+ </div>
+
+    <div id="result"></div>
+
+    <script>
+        $(function() {
+            $('#fileInput').on('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) return;
+                
+                const formData = new FormData();
+                formData.append('cvFile', file);
+                
+                $.ajax({
+ url: '/upload-cv',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    success: function(response) {
+                        $('#result').html(
+ '<p class="success">' + '✅ Upload successful! File: ' + response.filename + 
+                            ' (' + (response.size / 1024).toFixed(2) + ' KB)' + 
+                            '</p>'
+                        );
+                        $('#fileInfo').empty();
+ },
+                    error: function(xhr) {
+                        let errorText = '❌ Upload failed';
+                        if (xhr.responseJSON && xhr.responseJSON.error) {
+ errorText += ': ' + xhr.responseJSON.error;
+                        }
+                        $('#result').html('<p class="error">' + errorText + '</p>');
+ }
+ });
+            });
+        });
+    </script>
+</body>
+</html>
